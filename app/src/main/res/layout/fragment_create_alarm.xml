@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/editName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Alarm Name" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Triggers"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <RadioGroup
+        android:id="@+id/radioGroupLogic"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@+id/radioAnd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Match ALL (AND)"
+            android:checked="true"/>
+
+        <RadioButton
+            android:id="@+id/radioOr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Match ANY (OR)" />
+    </RadioGroup>
+
+    <Button
+        android:id="@+id/btnAddTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add Time Trigger" />
+
+    <Button
+        android:id="@+id/btnAddLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add Location Trigger" />
+
+    <Button
+        android:id="@+id/btnAddWeather"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add Weather Trigger" />
+
+    <TextView
+        android:id="@+id/textTriggerSummary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Added Triggers: 0" />
+
+    <Button
+        android:id="@+id/btnSave"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="Save Alarm" />
+
+</LinearLayout>
