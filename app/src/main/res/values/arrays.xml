@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="weather_options">
+        <item>Clear</item>
+        <item>Rain</item>
+        <item>Snow</item>
+        <item>Cloudy</item>
+    </string-array>
+</resources>

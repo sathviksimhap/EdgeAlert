@@ -28,9 +28,7 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class CreateAlarmFragment extends Fragment {
 
-    private AlarmViewModel viewModel;
-    private List<TriggerEntity> tempTriggers = new ArrayList<>();
-    private TextView textSummary;
+    private String selectedTimeValue = null;
 
     @Nullable
     @Override
@@ -43,62 +41,66 @@ public class CreateAlarmFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(AlarmViewModel.class);
 
-        textSummary = view.findViewById(R.id.textTriggerSummary);
         EditText editName = view.findViewById(R.id.editName);
-        RadioButton radioOr = view.findViewById(R.id.radioOr);
+        android.widget.RadioGroup radioType = view.findViewById(R.id.radioGroupType);
+        View inputTime = view.findViewById(R.id.btnSelectTime);
+        EditText inputLocation = view.findViewById(R.id.editLocation);
+        android.widget.Spinner inputWeather = view.findViewById(R.id.spinnerWeather);
+        textSummary = view.findViewById(R.id.textTriggerSummary); // Reused for validation/status
 
-        view.findViewById(R.id.btnAddTime).setOnClickListener(v -> showTimePicker());
-        view.findViewById(R.id.btnAddLocation).setOnClickListener(v -> showLocationDialog());
-        view.findViewById(R.id.btnAddWeather).setOnClickListener(v -> showWeatherDialog());
+        // Toggle visibility
+        radioType.setOnCheckedChangeListener((group, checkedId) -> {
+            inputTime.setVisibility(checkedId == R.id.radioTypeTime ? View.VISIBLE : View.GONE);
+            inputLocation.setVisibility(checkedId == R.id.radioTypeLocation ? View.VISIBLE : View.GONE);
+            inputWeather.setVisibility(checkedId == R.id.radioTypeWeather ? View.VISIBLE : View.GONE);
+        });
+
+        view.findViewById(R.id.btnSelectTime).setOnClickListener(v -> showTimePicker());
 
         view.findViewById(R.id.btnSave).setOnClickListener(v -> {
             String name = editName.getText().toString();
-            if (name.isEmpty() || tempTriggers.isEmpty()) {
-                Toast.makeText(getContext(), "Name and Triggers required", Toast.LENGTH_SHORT).show();
+            if (name.isEmpty()) {
+                Toast.makeText(getContext(), "Name required", Toast.LENGTH_SHORT).show();
                 return;
             }
-            viewModel.saveAlarm(name, tempTriggers, radioOr.isChecked());
-            Navigation.findNavController(view).popBackStack();
+
+            TriggerEntity trigger = null;
+            int typeId = radioType.getCheckedRadioButtonId();
+            
+            if (typeId == R.id.radioTypeTime) {
+                if (selectedTimeValue == null) {
+                     Toast.makeText(getContext(), "Please select a time", Toast.LENGTH_SHORT).show();
+                     return;
+                }
+                trigger = new TriggerEntity(UUID.randomUUID().toString(), TriggerType.TIME, selectedTimeValue);
+            } else if (typeId == R.id.radioTypeLocation) {
+                String locVal = inputLocation.getText().toString();
+                if (locVal.isEmpty()) {
+                     Toast.makeText(getContext(), "Location required", Toast.LENGTH_SHORT).show();
+                     return;
+                }
+                trigger = new TriggerEntity(UUID.randomUUID().toString(), TriggerType.LOCATION, locVal);
+            } else if (typeId == R.id.radioTypeWeather) {
+                 String weatherVal = inputWeather.getSelectedItem().toString();
+                 trigger = new TriggerEntity(UUID.randomUUID().toString(), TriggerType.WEATHER, weatherVal);
+            }
+
+            if (trigger != null) {
+                List<TriggerEntity> singleList = new ArrayList<>();
+                singleList.add(trigger);
+                // "Description" is the third arg now? NO, wait, we need to add description support to ViewModel/Entity
+                // For now, let's just save. ViewModel still expects boolean for AND/OR, we pass false (doesn't matter for single)
+                viewModel.saveAlarm(name, singleList, false); 
+                Navigation.findNavController(view).popBackStack();
+            }
         });
     }
 
     private void showTimePicker() {
         Calendar c = Calendar.getInstance();
         new TimePickerDialog(getContext(), (view, hourOfDay, minute) -> {
-            String value = String.format("%02d:%02d", hourOfDay, minute);
-            addTrigger(TriggerType.TIME, value);
+            selectedTimeValue = String.format("%02d:%02d", hourOfDay, minute);
+            textSummary.setText("Selected Time: " + selectedTimeValue);
         }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show();
-    }
-
-    private void showLocationDialog() {
-        // Mock dialog taking Lat,Lon,Radius
-        EditText input = new EditText(getContext());
-        input.setHint("Lat,Lon,Radius (e.g. 37.4, -122.0, 100)");
-        new AlertDialog.Builder(getContext())
-                .setTitle("Location Trigger")
-                .setView(input)
-                .setPositiveButton("Add", (d, w) -> {
-                    addTrigger(TriggerType.LOCATION, input.getText().toString());
-                }).show();
-    }
-
-    private void showWeatherDialog() {
-        // Mock simple choice
-        String[] options = {"Clear", "Rain", "Snow", "Cloudy"};
-        new AlertDialog.Builder(getContext())
-                .setTitle("Weather Condition")
-                .setItems(options, (d, which) -> {
-                    addTrigger(TriggerType.WEATHER, options[which]);
-                }).show();
-    }
-
-    private void addTrigger(TriggerType type, String value) {
-        TriggerEntity t = new TriggerEntity(UUID.randomUUID().toString(), type, value);
-        tempTriggers.add(t);
-        updateSummary();
-    }
-
-    private void updateSummary() {
-        textSummary.setText("Added Triggers: " + tempTriggers.size());
     }
 }

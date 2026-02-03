@@ -7,7 +7,7 @@ import com.example.smartalarm.data.local.dao.TriggerDao;
 import com.example.smartalarm.data.local.entity.AlarmEntity;
 import com.example.smartalarm.data.local.entity.TriggerEntity;
 
-@Database(entities = {AlarmEntity.class, TriggerEntity.class}, version = 1, exportSchema = false)
+@Database(entities = {AlarmEntity.class, TriggerEntity.class}, version = 2, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
     public abstract AlarmDao alarmDao();
     public abstract TriggerDao triggerDao();

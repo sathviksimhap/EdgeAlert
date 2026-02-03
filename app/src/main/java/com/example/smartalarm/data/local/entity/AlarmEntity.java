@@ -12,13 +12,15 @@ public class AlarmEntity {
     public long id;
     
     public String name;
+    public String description;
     public boolean isEnabled;
 
     @TypeConverters(LogicNodeConverter.class)
     public LogicNode rootNode;
 
-    public AlarmEntity(String name, boolean isEnabled, LogicNode rootNode) {
+    public AlarmEntity(String name, String description, boolean isEnabled, LogicNode rootNode) {
         this.name = name;
+        this.description = description;
         this.isEnabled = isEnabled;
         this.rootNode = rootNode;
     }

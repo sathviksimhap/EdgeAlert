@@ -73,7 +73,20 @@ public class AlarmViewModel extends ViewModel {
             }
 
             // 2. Save Alarm to get ID
-            AlarmEntity alarm = new AlarmEntity(name, true, root);
+            // Generate description
+            String desc = "Smart Alarm";
+            if (!triggers.isEmpty()) {
+                com.example.smartalarm.data.local.entity.TriggerEntity t = triggers.get(0);
+                if (t.type == com.example.smartalarm.domain.trigger.TriggerType.TIME) {
+                    desc = t.value; // Just the time, e.g. "08:30"
+                } else if (t.type == com.example.smartalarm.domain.trigger.TriggerType.LOCATION) {
+                    desc = "Loc: " + t.value;
+                } else {
+                    desc = "Weather: " + t.value;
+                }
+            }
+            
+            AlarmEntity alarm = new AlarmEntity(name, desc, true, root);
             long alarmId = alarmDao.insertAlarm(alarm);
             
             // 3. Register with Managers using REAL Alarm ID

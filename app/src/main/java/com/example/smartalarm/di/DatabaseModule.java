@@ -23,7 +23,9 @@ public class DatabaseModule {
                 context,
                 AppDatabase.class,
                 "smart_alarm.db"
-        ).build();
+        )
+        .fallbackToDestructiveMigration()
+        .build();
     }
 
     @Provides

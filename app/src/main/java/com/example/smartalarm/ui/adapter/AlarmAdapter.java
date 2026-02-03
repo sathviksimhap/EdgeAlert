@@ -54,9 +54,7 @@ public class AlarmAdapter extends ListAdapter<AlarmEntity, AlarmAdapter.AlarmVie
 
         public void bind(AlarmEntity alarm) {
             textName.setText(alarm.name);
-            // Logic summary is hard to stringify generic trees.
-            // For now, placeholder. Ideally LogicNode has .toString() or recursive print
-            textLogic.setText("Complex Logic"); 
+            textLogic.setText(alarm.description); 
             
             switchEnabled.setOnCheckedChangeListener(null);
             switchEnabled.setChecked(alarm.isEnabled);
