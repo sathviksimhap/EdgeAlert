@@ -1,92 +1,151 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="24dp">
 
-    <EditText
-        android:id="@+id/editName"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Alarm Name" />
+    <!-- Scrollable Content -->
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginBottom="16dp"
+        android:clipToPadding="false"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/btnSave">
 
-    <!-- Trigger Type Selection -->
-    <TextView
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="32dp">
+
+            <!-- 1. Trigger Input Area (Top) - Wrapped in Card for "Block" effect -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardInputBlock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:cardBackgroundColor="@color/card_dark"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp">
+
+                <FrameLayout
+                    android:id="@+id/inputContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="24dp"
+                    android:paddingBottom="24dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <!-- Time Input: Inline TimePicker -->
+                    <TimePicker
+                        android:id="@+id/timePicker"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:scaleX="1.6"
+                        android:scaleY="1.6"
+                        android:timePickerMode="spinner" />
+
+                    <!-- Location Input -->
+                    <LinearLayout
+                        android:id="@+id/layoutLocation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        android:padding="12dp">
+                        
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Enter Coordinates"
+                            android:textColor="@color/pure_white"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="12dp"/>
+
+                        <EditText
+                            android:id="@+id/editLocation"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/pure_white"
+                            android:hint="Lat,Lon,Radius (e.g. 37.4, -122.0, 100)"
+                            android:textColorHint="#808080"/>
+                    </LinearLayout>
+
+                    <!-- Weather Input -->
+                    <LinearLayout
+                        android:id="@+id/layoutWeather"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        android:padding="12dp">
+
+                         <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Select Weather Condition"
+                            android:textColor="@color/pure_white"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="12dp"/>
+
+                        <Spinner
+                            android:id="@+id/spinnerWeather"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:entries="@array/weather_options" />
+                    </LinearLayout>
+                </FrameLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- 2. Trigger Type Dropdown (No Label) -->
+            <Spinner
+                android:id="@+id/spinnerTriggerType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginBottom="24dp"
+                android:backgroundTint="@color/pure_white"
+                android:entries="@array/trigger_types" />
+
+            <!-- 3. Label Input -->
+            <EditText
+                android:id="@+id/editLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Label"
+                android:textColorHint="#808080"
+                android:textColor="@color/pure_white"
+                android:layout_marginBottom="48dp" />
+                
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 4. Footer Buttons -->
+    <Button
+        android:id="@+id/btnDiscard"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Trigger Type"
-        android:textStyle="bold" />
-
-    <RadioGroup
-        android:id="@+id/radioGroupType"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:checkedButton="@+id/radioTypeTime">
-        
-        <RadioButton
-            android:id="@+id/radioTypeTime"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Time" />
-        <RadioButton
-            android:id="@+id/radioTypeLocation"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Location" />
-        <RadioButton
-            android:id="@+id/radioTypeWeather"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Weather" />
-    </RadioGroup>
-
-    <!-- Inputs Container -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp">
-
-        <!-- Time Input -->
-        <Button
-            android:id="@+id/btnSelectTime"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Select Time"
-            android:visibility="visible" />
-
-        <!-- Location Input -->
-        <EditText
-            android:id="@+id/editLocation"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Lat,Lon,Radius (e.g. 37.4,-122.0,100)"
-            android:visibility="gone" />
-
-        <!-- Weather Input -->
-        <Spinner
-            android:id="@+id/spinnerWeather"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:entries="@array/weather_options"
-            android:visibility="gone" />
-    </FrameLayout>
-
-    <TextView
-        android:id="@+id/textTriggerSummary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="Selected: None"
-        android:textSize="16sp" />
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:text="Discard"
+        android:textColor="@color/brand_cyan"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <Button
         android:id="@+id/btnSave"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:text="Save Alarm" />
+        android:text="Save"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

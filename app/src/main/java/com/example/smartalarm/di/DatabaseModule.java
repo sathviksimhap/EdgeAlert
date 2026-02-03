@@ -25,6 +25,16 @@ public class DatabaseModule {
                 "smart_alarm.db"
         )
         .fallbackToDestructiveMigration()
+        .addCallback(new androidx.room.RoomDatabase.Callback() {
+            @Override
+            public void onCreate(@androidx.annotation.NonNull androidx.sqlite.db.SupportSQLiteDatabase db) {
+                super.onCreate(db);
+                // Preload data using raw SQL to avoid threading/recursive injection issues
+                db.execSQL("INSERT INTO alarms (name, description, isEnabled, rootNode) VALUES ('Morning Routine', '07:00', 0, NULL)");
+                db.execSQL("INSERT INTO alarms (name, description, isEnabled, rootNode) VALUES ('Gym', '18:30', 0, NULL)");
+                db.execSQL("INSERT INTO alarms (name, description, isEnabled, rootNode) VALUES ('Rain Check', 'Weather: Rain', 0, NULL)");
+            }
+        })
         .build();
     }
 

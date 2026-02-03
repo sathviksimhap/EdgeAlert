@@ -2,8 +2,8 @@
     <!-- Base application theme. -->
     <style name="Theme.SmartAlarm" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_500</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorPrimary">@color/brand_cyan</item>
+        <item name="colorPrimaryVariant">@color/brand_cyan_dark</item>
         <item name="colorOnPrimary">@color/white</item>
         <!-- Secondary brand color. -->
         <item name="colorSecondary">@color/teal_200</item>
@@ -14,10 +14,14 @@
         <!-- Customize your theme here. -->
     </style>
     
+    <color name="brand_cyan">#FF18848E</color>
+    <color name="brand_cyan_dark">#FF105A61</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
     <color name="teal_200">#FF03DAC5</color>
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="pure_white">#FFFFFFFF</color>
+    <color name="card_dark">#FF2A2A2A</color>
 </resources>

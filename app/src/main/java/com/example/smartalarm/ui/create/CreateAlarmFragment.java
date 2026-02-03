@@ -28,8 +28,8 @@ import dagger.hilt.android.AndroidEntryPoint;
 @AndroidEntryPoint
 public class CreateAlarmFragment extends Fragment {
 
-    private String selectedTimeValue = null;
-
+    private AlarmViewModel viewModel;
+    private TextView textSummary;
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -41,66 +41,72 @@ public class CreateAlarmFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(AlarmViewModel.class);
 
-        EditText editName = view.findViewById(R.id.editName);
-        android.widget.RadioGroup radioType = view.findViewById(R.id.radioGroupType);
-        View inputTime = view.findViewById(R.id.btnSelectTime);
-        EditText inputLocation = view.findViewById(R.id.editLocation);
-        android.widget.Spinner inputWeather = view.findViewById(R.id.spinnerWeather);
-        textSummary = view.findViewById(R.id.textTriggerSummary); // Reused for validation/status
+        android.widget.TimePicker timePicker = view.findViewById(R.id.timePicker);
+        timePicker.setIs24HourView(true); // Preference? Defaulting to 24h for simplicity
+        
+        View layoutLocation = view.findViewById(R.id.layoutLocation);
+        EditText editLocation = view.findViewById(R.id.editLocation);
+        
+        View layoutWeather = view.findViewById(R.id.layoutWeather);
+        android.widget.Spinner spinnerWeather = view.findViewById(R.id.spinnerWeather);
 
-        // Toggle visibility
-        radioType.setOnCheckedChangeListener((group, checkedId) -> {
-            inputTime.setVisibility(checkedId == R.id.radioTypeTime ? View.VISIBLE : View.GONE);
-            inputLocation.setVisibility(checkedId == R.id.radioTypeLocation ? View.VISIBLE : View.GONE);
-            inputWeather.setVisibility(checkedId == R.id.radioTypeWeather ? View.VISIBLE : View.GONE);
+        android.widget.Spinner spinnerType = view.findViewById(R.id.spinnerTriggerType);
+        EditText editLabel = view.findViewById(R.id.editLabel);
+
+        // Type Logic
+        spinnerType.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                // 0: Time, 1: Location, 2: Weather (Matches arrays.xml order)
+                timePicker.setVisibility(position == 0 ? View.VISIBLE : View.GONE);
+                layoutLocation.setVisibility(position == 1 ? View.VISIBLE : View.GONE);
+                layoutWeather.setVisibility(position == 2 ? View.VISIBLE : View.GONE);
+            }
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
 
-        view.findViewById(R.id.btnSelectTime).setOnClickListener(v -> showTimePicker());
-
+        // Save Logic
         view.findViewById(R.id.btnSave).setOnClickListener(v -> {
-            String name = editName.getText().toString();
-            if (name.isEmpty()) {
-                Toast.makeText(getContext(), "Name required", Toast.LENGTH_SHORT).show();
-                return;
+            String label = editLabel.getText().toString().trim();
+            if (label.isEmpty()) {
+                label = "Alarm"; // Default
             }
 
             TriggerEntity trigger = null;
-            int typeId = radioType.getCheckedRadioButtonId();
+            int typeIdx = spinnerType.getSelectedItemPosition();
             
-            if (typeId == R.id.radioTypeTime) {
-                if (selectedTimeValue == null) {
-                     Toast.makeText(getContext(), "Please select a time", Toast.LENGTH_SHORT).show();
-                     return;
-                }
-                trigger = new TriggerEntity(UUID.randomUUID().toString(), TriggerType.TIME, selectedTimeValue);
-            } else if (typeId == R.id.radioTypeLocation) {
-                String locVal = inputLocation.getText().toString();
+            if (typeIdx == 0) { // Time
+                // Get time from TimePicker
+                int hour = timePicker.getHour();
+                int min = timePicker.getMinute();
+                String timeVal = String.format("%02d:%02d", hour, min);
+                trigger = new TriggerEntity(UUID.randomUUID().toString(), TriggerType.TIME, timeVal);
+                
+            } else if (typeIdx == 1) { // Location
+                String locVal = editLocation.getText().toString();
                 if (locVal.isEmpty()) {
                      Toast.makeText(getContext(), "Location required", Toast.LENGTH_SHORT).show();
                      return;
                 }
                 trigger = new TriggerEntity(UUID.randomUUID().toString(), TriggerType.LOCATION, locVal);
-            } else if (typeId == R.id.radioTypeWeather) {
-                 String weatherVal = inputWeather.getSelectedItem().toString();
+                
+            } else if (typeIdx == 2) { // Weather
+                 String weatherVal = spinnerWeather.getSelectedItem().toString();
                  trigger = new TriggerEntity(UUID.randomUUID().toString(), TriggerType.WEATHER, weatherVal);
             }
 
             if (trigger != null) {
                 List<TriggerEntity> singleList = new ArrayList<>();
                 singleList.add(trigger);
-                // "Description" is the third arg now? NO, wait, we need to add description support to ViewModel/Entity
-                // For now, let's just save. ViewModel still expects boolean for AND/OR, we pass false (doesn't matter for single)
-                viewModel.saveAlarm(name, singleList, false); 
+                viewModel.saveAlarm(label, singleList, false); 
                 Navigation.findNavController(view).popBackStack();
             }
         });
-    }
 
-    private void showTimePicker() {
-        Calendar c = Calendar.getInstance();
-        new TimePickerDialog(getContext(), (view, hourOfDay, minute) -> {
-            selectedTimeValue = String.format("%02d:%02d", hourOfDay, minute);
-            textSummary.setText("Selected Time: " + selectedTimeValue);
-        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), true).show();
+        // Discard Logic
+        view.findViewById(R.id.btnDiscard).setOnClickListener(v -> {
+            Navigation.findNavController(view).popBackStack();
+        });
     }
 }

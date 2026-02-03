@@ -156,12 +156,13 @@ public class TriggerEvaluator {
 
         androidx.core.app.NotificationCompat.Builder builder = new androidx.core.app.NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Smart Alarm Triggered!")
-            .setContentText("Your conditions have been met.")
-            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
+            .setContentTitle("Smart Alarm Triggering")
+            .setContentText("Tap to Dismiss")
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_MAX)
             .setCategory(androidx.core.app.NotificationCompat.CATEGORY_ALARM)
-            .setContentIntent(contentIntent)
-            .setAutoCancel(false)
+            .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(dismissPendingIntent) // Main tap now dismisses
+            .setAutoCancel(true)
             .setOngoing(true)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "DISMISS", dismissPendingIntent);
 
